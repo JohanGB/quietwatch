@@ -131,4 +131,4 @@ pytest
 ```
 
 117 tests on Python 3.10 and 3.13, including the test with real processes. They have not
-been run on Windows. In GitHub CI (Ubuntu, Python 3.11) all 117 pass, but `tests/test_daemon.py::test_callback_receives_alerts` is flaky: it failed on the first run and passed on the next. It depends on real timing and is pending review.
+been run on Windows. In GitHub CI (Ubuntu, Python 3.11) all 117 pass, and `tests/test_daemon.py::test_callback_receives_alerts`, previously flaky, has been hardened: it replaces the thread and temperature probes (whose cost depends on the machine) with no-cost stubs, extends the wait to 15 s and stops the daemon even if an assertion fails. Locally it passed 115 of 115 runs, including with 375 processes and a saturated CPU; the exact cause of the CI failure was not reproduced.

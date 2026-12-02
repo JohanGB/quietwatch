@@ -248,16 +248,25 @@ def test_collector_never_blocks_on_a_full_queue(tmp_path):
     assert d.dropped == 42
 
 
-def test_callback_receives_alerts(tmp_path):
+def test_callback_receives_alerts(tmp_path, monkeypatch):
+    # Con hot_core_pct=0 cada proceso del sistema dispara una alerta, y cada
+    # alerta consulta hilos y sensores. Su costo depende del equipo (en la CI
+    # fue intermitente), y esta prueba no mide esas sondas: solo el callback y
+    # el borrado al entrar en Gaming. Por eso se sustituyen por versiones sin costo.
+    monkeypatch.setattr(daemon_mod.metrics, "hottest_threads", lambda pid: {})
+    monkeypatch.setattr(daemon_mod.metrics, "read_temperature", lambda: None)
     seen = []
     cfg = Config(poll_busy_s=0.02, poll_idle_s=0.02, max_duty=1.0, flush_every_s=9999,
                  hot_minutes=0.0005, hot_core_pct=0.0)
     d = TelemetryDaemon(cfg, tmp_path, on_alerts=seen.append)
     d.start()
-    assert wait_for(lambda: seen and d.active_alerts())
-    d.set_gaming(True)
-    assert wait_for(lambda: d.active_alerts() == [])
-    d.stop()
+    try:
+        assert wait_for(lambda: seen and d.active_alerts(), timeout=15.0)
+        d.set_gaming(True)
+        assert wait_for(lambda: d.active_alerts() == [], timeout=15.0)
+    finally:
+        # Si una aserción falla, los hilos no deben quedar vivos para la siguiente prueba.
+        d.stop()
 
 
 def test_config_file_overrides_and_rejects_bad_values(tmp_path):
