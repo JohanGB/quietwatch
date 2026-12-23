@@ -219,4 +219,4 @@ pytest
 ```
 
 117 pruebas en Python 3.10 y 3.13, con SQLite 3.53, incluida la prueba con procesos reales.
-En Windows no se han ejecutado. En la CI de GitHub (Ubuntu, Python 3.11) pasan las 117, pero `tests/test_daemon.py::test_callback_receives_alerts` es intermitente: falló en la primera ejecución y pasó en la siguiente. Depende de tiempos reales y está pendiente de revisar.
+En Windows no se han ejecutado. En la CI de GitHub (Ubuntu, Python 3.11) pasan las 117, y `tests/test_daemon.py::test_callback_receives_alerts`, que antes fue intermitente, quedó endurecida: sustituye las sondas de hilos y temperatura (cuyo costo depende del equipo) por versiones sin costo, amplía la espera a 15 s y detiene el demonio aunque falle una aserción. En local pasó 115 de 115 ejecuciones, también con 375 procesos y la CPU saturada; la causa exacta de la falla en la CI no se reprodujo.
