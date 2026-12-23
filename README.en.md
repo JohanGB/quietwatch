@@ -9,8 +9,9 @@ records resource use per application and detects memory leaks and processes with
 sustained CPU. Its design principle: do not spend the resources it is trying to measure.
 Formerly *Quietwatch* (Spanish for "footprint"); the repository, its former URL and the portfolio page slug keep that name for continuity.
 
-**Status:** core, tray and dashboard are complete and tested on Linux. The Windows code
-paths were only tested with test doubles, **not on a real Windows machine** (see Limitations).
+**Status:** core, tray and dashboard are complete. Tests pass on real Linux and Windows machines
+(GitHub CI), including detecting a memory leak created on purpose. Everyday use on a Windows
+desktop is still pending (see Limitations).
 
 ![Monthly dashboard with demo data](docs/panel-mensual-demo.png)
 
@@ -108,8 +109,9 @@ Leak detection on 5,000 synthetic 30-minute series (`tools/calibrate.py`):
 
 ## Limitations
 
-- **Windows untested.** Private Bytes, pseudo-processes, `st_birthtime`, OneDrive and
-  junctions were validated with mocks. Gaming mode's zero must also be confirmed there.
+- **Windows tested without a desktop.** Private Bytes, pseudo-processes, creation time and
+  junctions were checked on real Windows (`tests/test_windows_real.py`). OneDrive is still
+  validated with mocks only, and Gaming mode's zero and the tray need a real desktop.
 - **Zero CPU, not zero RAM.** In Gaming mode the process stays loaded in memory.
 - **The tray weighs more than the daemon.** PyQt6 adds about 28 MB; opening the dashboard
   adds about 14 MB more that is not returned when it closes.
@@ -130,5 +132,5 @@ pip install -r requirements.txt -r requirements-dev.txt
 pytest
 ```
 
-117 tests on Python 3.10 and 3.13, including the test with real processes. They have not
-been run on Windows. In GitHub CI (Ubuntu, Python 3.11) all 117 pass, and `tests/test_daemon.py::test_callback_receives_alerts`, previously flaky, has been hardened: it replaces the thread and temperature probes (whose cost depends on the machine) with no-cost stubs, extends the wait to 15 s and stops the daemon even if an assertion fails. Locally it passed 115 of 115 runs, including with 375 processes and a saturated CPU; the exact cause of the CI failure was not reproduced.
+121 tests, including the one with real processes. In GitHub CI (Python 3.11), 117 pass on Ubuntu
+(4 are Windows-only) and 119 on Windows (2 are Linux-only); `tests/test_daemon.py::test_callback_receives_alerts`, previously flaky, has been hardened: it replaces the thread and temperature probes (whose cost depends on the machine) with no-cost stubs, extends the wait to 15 s and stops the daemon even if an assertion fails. Locally it passed 115 of 115 runs, including with 375 processes and a saturated CPU; the exact cause of the CI failure was not reproduced.

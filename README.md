@@ -8,8 +8,9 @@ Profiler pasivo de solo lectura para Windows y Linux. Vive oculto en la bandeja 
 sistema, registra el consumo por aplicación y detecta fugas de memoria y procesos con CPU
 sostenida. Su principio de diseño: no gastar los recursos que intenta medir.
 
-**Estado:** núcleo, bandeja y panel completos y probados en Linux. Las ramas de Windows
-solo se probaron con dobles de prueba, **no en un Windows real** (ver Limitaciones).
+**Estado:** núcleo, bandeja y panel completos. Las pruebas pasan en Linux y en Windows reales (CI de
+GitHub), incluida la detección de una fuga de memoria provocada. Falta usarlo a diario en un
+escritorio Windows (ver Limitaciones).
 
 ![Panel mensual con datos de demostración](docs/panel-mensual-demo.png)
 
@@ -186,9 +187,10 @@ infinito se detectan, mientras que una caché y un proceso en reposo no.
 
 ## Limitaciones
 
-- **Windows sin probar.** `Private Bytes`, los pseudoprocesos, `st_birthtime`, OneDrive y
-  las uniones se validaron con objetos simulados. El cero del modo Gaming también debe
-  confirmarse allí: una ventana Qt de bandeja puede recibir mensajes del sistema.
+- **Windows, probado sin escritorio.** `Private Bytes`, los pseudoprocesos, la fecha de creación
+  y las uniones se comprobaron en un Windows real (`tests/test_windows_real.py`). OneDrive sigue
+  validado solo con objetos simulados. El cero del modo Gaming y la bandeja deben confirmarse en
+  un escritorio: una ventana Qt de bandeja puede recibir mensajes del sistema.
 - **Cero de CPU, no cero de RAM.** En modo Gaming el proceso sigue cargado en memoria. Salir
   de Quietwatch es la única forma de liberar esa RAM.
 - **La bandeja pesa más que el demonio.** PyQt6 suma unos 28 MB al demonio. Abrir el panel
@@ -218,5 +220,5 @@ pip install -r requirements.txt -r requirements-dev.txt
 pytest
 ```
 
-117 pruebas en Python 3.10 y 3.13, con SQLite 3.53, incluida la prueba con procesos reales.
-En Windows no se han ejecutado. En la CI de GitHub (Ubuntu, Python 3.11) pasan las 117, y `tests/test_daemon.py::test_callback_receives_alerts`, que antes fue intermitente, quedó endurecida: sustituye las sondas de hilos y temperatura (cuyo costo depende del equipo) por versiones sin costo, amplía la espera a 15 s y detiene el demonio aunque falle una aserción. En local pasó 115 de 115 ejecuciones, también con 375 procesos y la CPU saturada; la causa exacta de la falla en la CI no se reprodujo.
+121 pruebas, incluida la que usa procesos reales. En la CI de GitHub (Python 3.11) pasan 117 en Ubuntu
+(4 son solo de Windows) y 119 en Windows (2 son solo de Linux); `tests/test_daemon.py::test_callback_receives_alerts`, que antes fue intermitente, quedó endurecida: sustituye las sondas de hilos y temperatura (cuyo costo depende del equipo) por versiones sin costo, amplía la espera a 15 s y detiene el demonio aunque falle una aserción. En local pasó 115 de 115 ejecuciones, también con 375 procesos y la CPU saturada; la causa exacta de la falla en la CI no se reprodujo.
