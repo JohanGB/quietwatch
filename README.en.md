@@ -4,6 +4,8 @@
 
 ![tests](https://github.com/JohanGB/quietwatch/actions/workflows/pruebas.yml/badge.svg) ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB) ![License](https://img.shields.io/badge/license-MIT-green)
 
+[![The story of the project: what it is, how it works and where it got to](docs/historia.en.png)](https://johangb.github.io/en/projects/huella.html)
+
 A passive, read-only profiler for Windows and Linux. It sits hidden in the system tray,
 records resource use per application and detects memory leaks and processes with
 sustained CPU. Its design principle: do not spend the resources it is trying to measure.
