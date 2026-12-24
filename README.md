@@ -4,6 +4,8 @@
 
 ![pruebas](https://github.com/JohanGB/quietwatch/actions/workflows/pruebas.yml/badge.svg) ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB) ![Licencia](https://img.shields.io/badge/licencia-MIT-green)
 
+[![La historia del proyecto: qué es, cómo funciona y a qué se llegó](docs/historia.png)](https://johangb.github.io/proyectos/huella.html)
+
 Profiler pasivo de solo lectura para Windows y Linux. Vive oculto en la bandeja del
 sistema, registra el consumo por aplicación y detecta fugas de memoria y procesos con CPU
 sostenida. Su principio de diseño: no gastar los recursos que intenta medir.
